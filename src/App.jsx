@@ -1,6 +1,4 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 function App() {
   const [length, setLength] = useState(8)
@@ -8,21 +6,48 @@ function App() {
   const [charAllowed , setCharAllowed] = useState(false)
   const [password , setPassword] = useState('')
 
+  const passwordRef = useRef(0)
+
+
+  const generatePassword = useCallback(() => {
+    let pass = ''
+    let str = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    if (numberAllowed) str += '0123456789'
+    if (charAllowed) str += '!@#$%^&*()_+[]{}|<>?'
+    for (let i = 0; i < length; i++) {
+      const char = Math.floor(Math.random() * str.length)+1
+      pass += str.charAt(char)
+    }
+    setPassword(pass)
+  },[length, numberAllowed, charAllowed])
+
+  useEffect(() => {
+    generatePassword()
+  },[length , numberAllowed , charAllowed])
+
+  const copyytoClipboard = () => {
+    window.navigator.clipboard.writeText(password)
+    passwordRef.current?.select()
+
+  }
+
 
   return (
-    <div className='w-full  max-w-md mx-auto shadow-md rounded-lg px-4 bg-amber-950 text-orange-400' >
+    <div className='w-full  max-w-md mx-auto shadow-md rounded-lg px-4 bg-green-100 text-black-400' >
       <h1>Password Generator</h1>
       <div className='flex flex-col gap-4'>
         <input
           type="text"
           value={password}
-          className='outline-none bg-amber-800 text-orange-400 p-2 rounded-md'
+          className='outline-none bg-blue-300 text-blue-900 p-2 rounded-md'
           placeholder='Password'
           readOnly
+          ref={passwordRef}
           
         />
         <button
-          className='bg-amber-700 text-orange-400 p-2 rounded-md hover:bg-amber-600 transition-colors'
+          className='bg-blue-300 text-blue-900 p-2 rounded-md hover:bg-yellow-400 transition-colors'
+          onClick={copyytoClipboard}
         >Copy</button>
 
         
@@ -46,8 +71,15 @@ function App() {
           defaultChecked={numberAllowed}
           onChange={() => setNumberAllowed((prev) => !prev)}
           />
-          <label htmlFor="length">Length: {length}</label>
-          
+          <label htmlFor="number">Numbers</label>
+        </div>
+        <div>
+          <input 
+          type="checkbox"
+          defaultChecked={charAllowed}
+          onChange={() => setCharAllowed((prev) => !prev)}
+          />
+          <label htmlFor="characters">Character</label>
         </div>
       </div>
     </div>
